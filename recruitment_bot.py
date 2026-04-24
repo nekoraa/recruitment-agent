@@ -23,7 +23,7 @@ from feishu_api.config import (
     DOWNLOAD_DIR,
     require_base_env,
 )
-from feishu_api.http_client import get_bytes
+from feishu_api.http_client import get_bytes, post_json_with_headers
 
 try:
     from cryptography.hazmat.backends import default_backend
@@ -82,7 +82,7 @@ class RecruitmentAttachmentBot:
         message = event.get("message") or {}
         message_type = str(message.get("message_type") or "").strip().lower()
         message_id = str(message.get("message_id") or "").strip()
-        if not message_id or message_type not in {"file", "image"}:
+        if not message_id:
             return
 
         raw_content = str(message.get("content") or "").strip()
@@ -96,10 +96,22 @@ class RecruitmentAttachmentBot:
             print(f"Skip message {message_id}: invalid JSON content", flush=True)
             return
 
+        if message_type == "text":
+            self._reply_text_message(message_id, content)
+            return
         if message_type == "file":
             self._save_file_message(message_id, content)
             return
-        self._save_image_message(message_id, content)
+        if message_type == "image":
+            self._save_image_message(message_id, content)
+
+    def _reply_text_message(self, message_id: str, content: dict[str, Any]) -> None:
+        text = str(content.get("text") or "").strip()
+        if not text:
+            print(f"Skip text message {message_id}: empty text", flush=True)
+            return
+        reply_text_message(message_id=message_id, text=text)
+        print(f"Replied text -> {text}", flush=True)
 
     def _save_file_message(self, message_id: str, content: dict[str, Any]) -> None:
         file_key = str(content.get("file_key") or "").strip()
@@ -112,6 +124,7 @@ class RecruitmentAttachmentBot:
         data, _ = download_message_resource(message_id=message_id, file_key=file_key, resource_type="file")
         saved_path = build_save_path(self.download_dir, original_name, suffix, message_id)
         saved_path.write_bytes(data)
+        reply_text_message(message_id=message_id, text=f"文件 {original_name} 已经接收")
         print(f"Saved file -> {saved_path}", flush=True)
 
     def _save_image_message(self, message_id: str, content: dict[str, Any]) -> None:
@@ -132,6 +145,7 @@ class RecruitmentAttachmentBot:
         original_name = extract_filename_from_headers(headers) or f"{message_id}{suffix}"
         saved_path = build_save_path(self.download_dir, original_name, suffix, message_id)
         saved_path.write_bytes(data)
+        reply_text_message(message_id=message_id, text=f"文件 {original_name} 已经接收")
         print(f"Saved image -> {saved_path}", flush=True)
 
 
@@ -142,6 +156,25 @@ def download_message_resource(message_id: str, file_key: str, resource_type: str
         token,
         query={"type": resource_type},
     )
+
+
+def reply_text_message(message_id: str, text: str) -> None:
+    token = get_tenant_access_token()
+    payload = {
+        "content": json.dumps({"text": text}, ensure_ascii=False),
+        "msg_type": "text",
+    }
+    response = post_json_with_headers(
+        f"/im/v1/messages/{message_id}/reply",
+        payload,
+        token=token,
+        headers={"Content-Type": "application/json"},
+    )
+    if response.get("code") != 0:
+        raise RuntimeError(
+            "Failed to reply text message: "
+            f"code={response.get('code')}, msg={response.get('msg')}, payload={json.dumps(response, ensure_ascii=False)}"
+        )
 
 
 def infer_image_suffix(headers: dict[str, str]) -> str:
@@ -162,10 +195,14 @@ def extract_filename_from_headers(headers: dict[str, str]) -> str:
 
 
 def build_save_path(download_dir: Path, original_name: str, suffix: str, message_id: str) -> Path:
-    raw_stem = Path(original_name).stem if original_name else message_id
-    safe_stem = re.sub(r"[^A-Za-z0-9._-]+", "_", raw_stem).strip("._") or "attachment"
+    file_name = (original_name or "").strip()
+    if not file_name:
+        file_name = f"{message_id}{suffix}"
+    safe_name = Path(file_name).name
+    stem = Path(safe_name).stem or message_id
+    final_suffix = Path(safe_name).suffix or suffix
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    return download_dir / f"{timestamp}_{message_id}_{safe_stem}{suffix}"
+    return download_dir / f"{stem}-{timestamp}{final_suffix}"
 
 
 class FeishuWebhookServer:
@@ -194,13 +231,21 @@ class FeishuWebhookServer:
 
                 raw_body = self.rfile.read(int(self.headers.get("Content-Length", "0") or "0"))
                 try:
-                    payload = json.loads(raw_body.decode("utf-8") or "{}")
+                    raw_text = raw_body.decode("utf-8") or "{}"
+                    print(f"Received raw JSON: {raw_text}", flush=True)
+                    payload = json.loads(raw_text)
                 except (UnicodeDecodeError, json.JSONDecodeError):
                     self._send_json(HTTPStatus.BAD_REQUEST, {"code": 400, "msg": "invalid json body"})
                     return
 
                 try:
                     decoded_payload = decode_payload(payload, outer.config.encrypt_key)
+                    if decoded_payload is not payload:
+                        print(
+                            "Decoded event JSON: "
+                            f"{json.dumps(decoded_payload, ensure_ascii=False, separators=(',', ':'))}",
+                            flush=True,
+                        )
                     validate_token(decoded_payload, outer.config.verification_token)
                     if str(decoded_payload.get("type") or "").strip() == "url_verification":
                         self._send_json(HTTPStatus.OK, {"challenge": str(decoded_payload.get("challenge") or "")})

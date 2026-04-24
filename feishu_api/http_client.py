@@ -55,6 +55,32 @@ def post_json(path: str, payload: dict[str, Any], token: str | None = None) -> d
         raise _parse_http_error(exc) from exc
 
 
+def post_json_with_headers(
+    path: str,
+    payload: dict[str, Any],
+    *,
+    token: str | None = None,
+    headers: dict[str, str] | None = None,
+) -> dict[str, Any]:
+    request_headers = {"Content-Type": "application/json; charset=utf-8"}
+    if token:
+        request_headers["Authorization"] = f"Bearer {token}"
+    if headers:
+        request_headers.update(headers)
+
+    request = urllib.request.Request(
+        url=f"{BASE_URL}{path}",
+        data=json.dumps(payload).encode("utf-8"),
+        headers=request_headers,
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response:
+            return json.loads(response.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        raise _parse_http_error(exc) from exc
+
+
 def get_bytes(
     path: str,
     token: str,
