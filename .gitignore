@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+.env
+.git_backup_20260413/
+weekly_outputs/
+weekly_reports/
+tmp_employee_search_doc.html

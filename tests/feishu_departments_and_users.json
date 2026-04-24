@@ -1,0 +1,717 @@
+[
+    {
+        "department_id": "0",
+        "department_name": "根部门",
+        "level": 0,
+        "users": [
+            {
+                "name": "[缺少姓名权限] ou_5ab3989d8a278c75a075a05ef9d810b4",
+                "open_id": "ou_5ab3989d8a278c75a075a05ef9d810b4",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_960f0eb37d0f6598b9982b7270656c3d",
+                "open_id": "ou_960f0eb37d0f6598b9982b7270656c3d",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_0e9ae97e0fb38e5f65f4e9833ccd06f3",
+                "open_id": "ou_0e9ae97e0fb38e5f65f4e9833ccd06f3",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_882f9914086d364567c9491314e45447",
+                "open_id": "ou_882f9914086d364567c9491314e45447",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_6feaa446732e2dadbb9f67bb8804b664",
+                "open_id": "ou_6feaa446732e2dadbb9f67bb8804b664",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_dcb3aba178da43f75dbd927a6d3919d8",
+                "open_id": "ou_dcb3aba178da43f75dbd927a6d3919d8",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_88a11652dbc0d67bebef362add9a9ccb",
+                "open_id": "ou_88a11652dbc0d67bebef362add9a9ccb",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_7fb57ae910dc1c1cc0e8cbfeb0f84bc0",
+                "open_id": "ou_7fb57ae910dc1c1cc0e8cbfeb0f84bc0",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_0c3b56af8c99c3f59f49184c9822870d",
+                "open_id": "ou_0c3b56af8c99c3f59f49184c9822870d",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_ec0263f4780066428edca60150af2754",
+                "open_id": "ou_ec0263f4780066428edca60150af2754",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_ffe2f47555856462be21afe1a4da0b20",
+                "open_id": "ou_ffe2f47555856462be21afe1a4da0b20",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_5b691027a2dc486de026e8a6ce7da6b0",
+                "open_id": "ou_5b691027a2dc486de026e8a6ce7da6b0",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_9d083d88970c714b4913386d88f6f31a",
+                "open_id": "ou_9d083d88970c714b4913386d88f6f31a",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_e8238d1258dd6cbdb1488ccbeeca93ab",
+                "open_id": "ou_e8238d1258dd6cbdb1488ccbeeca93ab",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_74bfd1c8d276d7c9850ae4e4a811da47",
+                "open_id": "ou_74bfd1c8d276d7c9850ae4e4a811da47",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_0f07e112e768977d7c3b47f50ba8f30e",
+                "open_id": "ou_0f07e112e768977d7c3b47f50ba8f30e",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_0f831037af34f5979ae2804e4dd3cac6",
+                "open_id": "ou_0f831037af34f5979ae2804e4dd3cac6",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_483c91b1c9960c3c2cdce2a3185b7fdb",
+                "open_id": "ou_483c91b1c9960c3c2cdce2a3185b7fdb",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_233ee03a6eba0af4158861e5cfa93186",
+                "open_id": "ou_233ee03a6eba0af4158861e5cfa93186",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_d95da6c65666bf3a07c8aedcd3c6a341",
+                "open_id": "ou_d95da6c65666bf3a07c8aedcd3c6a341",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_98d14a3574c36f5c18b343ba8cbb60fa",
+                "open_id": "ou_98d14a3574c36f5c18b343ba8cbb60fa",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_d7f3b4a56200450c1f776fe0d927a17a",
+                "open_id": "ou_d7f3b4a56200450c1f776fe0d927a17a",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_74a542e68bb8dcd648b40a36057fe842",
+                "open_id": "ou_74a542e68bb8dcd648b40a36057fe842",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_029af768d1ff67e366d3f1c58cd7a7f8",
+                "open_id": "ou_029af768d1ff67e366d3f1c58cd7a7f8",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_ed59ab0328879cfe82366af7278c356e",
+                "open_id": "ou_ed59ab0328879cfe82366af7278c356e",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_87fdd95aa4e10454896c740dcc29040a",
+                "open_id": "ou_87fdd95aa4e10454896c740dcc29040a",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_c827d576d3ffa9211e858f53b0f05e7f",
+                "open_id": "ou_c827d576d3ffa9211e858f53b0f05e7f",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_d6886848e8230075c1163cf325045fb4",
+                "open_id": "ou_d6886848e8230075c1163cf325045fb4",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_3cf22413331e6db4ee28fb66e246306d",
+                "open_id": "ou_3cf22413331e6db4ee28fb66e246306d",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_4eb66ff85cfe3f61d9b211df8856bf9f",
+                "open_id": "ou_4eb66ff85cfe3f61d9b211df8856bf9f",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_d238b0f45c5323197885702db1e827f4",
+                "open_id": "ou_d238b0f45c5323197885702db1e827f4",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_93bc6d7e2cf66026b95d66fed62a187b",
+                "open_id": "ou_93bc6d7e2cf66026b95d66fed62a187b",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_6dcc648d5b6ec773df020de18d54a4d4",
+                "open_id": "ou_6dcc648d5b6ec773df020de18d54a4d4",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_e6567fb3305659725e1cde839ffd86e1",
+                "open_id": "ou_e6567fb3305659725e1cde839ffd86e1",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_fdef0f075305ee611424fce7ef9e8ddb",
+                "open_id": "ou_fdef0f075305ee611424fce7ef9e8ddb",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_dfab84b6b84e72a2114090ae5dd72263",
+                "open_id": "ou_dfab84b6b84e72a2114090ae5dd72263",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_6cfe8caac1e7e55d630a1141809e42dc",
+                "open_id": "ou_6cfe8caac1e7e55d630a1141809e42dc",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_b2263c9e962478c98e062c1d664b6c22",
+                "open_id": "ou_b2263c9e962478c98e062c1d664b6c22",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_5820f803b74c0ae4883e765b5d028d9f",
+                "open_id": "ou_5820f803b74c0ae4883e765b5d028d9f",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_be80e6f9edcfe1f646275c27256262c8",
+                "open_id": "ou_be80e6f9edcfe1f646275c27256262c8",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_b8100a555c20e6e7638eaeb36c2d0054",
+                "open_id": "ou_b8100a555c20e6e7638eaeb36c2d0054",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_8ad84a34d12eee05496e8f73c0265b57",
+                "open_id": "ou_8ad84a34d12eee05496e8f73c0265b57",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_1754eaf1f2c36b8e1d12ccc96e77005a",
+                "open_id": "ou_1754eaf1f2c36b8e1d12ccc96e77005a",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_26c4f9a0f4e3be3a90fd180c13540b89",
+                "open_id": "ou_26c4f9a0f4e3be3a90fd180c13540b89",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_f12fba8182c0e574881ae16271719156",
+                "open_id": "ou_f12fba8182c0e574881ae16271719156",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_b86e51e5a348e68ae9cbcb626ad94138",
+                "open_id": "ou_b86e51e5a348e68ae9cbcb626ad94138",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_970f8eba09156e52408f2f532ff82846",
+                "open_id": "ou_970f8eba09156e52408f2f532ff82846",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_8c93ecdaaea1a56d3c0b33a1da544147",
+                "open_id": "ou_8c93ecdaaea1a56d3c0b33a1da544147",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_a89ae0f5d1554b6bf5956cc86f04fed8",
+                "open_id": "ou_a89ae0f5d1554b6bf5956cc86f04fed8",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_abddfaf8a2bf9f8067a5ce08c8ea9161",
+                "open_id": "ou_abddfaf8a2bf9f8067a5ce08c8ea9161",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_302efdd35a5d62c5c6939658b5f5c09c",
+                "open_id": "ou_302efdd35a5d62c5c6939658b5f5c09c",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_6c766a448e7bee059ad00b81aa85cd6c",
+                "open_id": "ou_6c766a448e7bee059ad00b81aa85cd6c",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_246a9820ccad65fe7819e70bfad72746",
+                "open_id": "ou_246a9820ccad65fe7819e70bfad72746",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_9737414f65d17e26f460c5847704ef45",
+                "open_id": "ou_9737414f65d17e26f460c5847704ef45",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_bca6622cda810c810384f844b7643d49",
+                "open_id": "ou_bca6622cda810c810384f844b7643d49",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_cd4babf664c50ab2ec6a434ae7d8c9ca",
+                "open_id": "ou_cd4babf664c50ab2ec6a434ae7d8c9ca",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_c482200ecfb89bc500a14925e6c67dab",
+                "open_id": "ou_c482200ecfb89bc500a14925e6c67dab",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_bac60b7395aed57db997cfa160a1970f",
+                "open_id": "ou_bac60b7395aed57db997cfa160a1970f",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_c834068a5a1ffe625a9208563ca0fe99",
+                "open_id": "ou_c834068a5a1ffe625a9208563ca0fe99",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_b8274df269a5a08e3021932a28837eaf",
+                "open_id": "ou_b8274df269a5a08e3021932a28837eaf",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_53572950c781d3e8cee79e8a68ef2fea",
+                "open_id": "ou_53572950c781d3e8cee79e8a68ef2fea",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_c0d2e4617f5c6918a2f2af3bcb4d1e3d",
+                "open_id": "ou_c0d2e4617f5c6918a2f2af3bcb4d1e3d",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_c7c31e81af51acf87c508d03e36c83a4",
+                "open_id": "ou_c7c31e81af51acf87c508d03e36c83a4",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_1ef97dd3b77bc71517a9010ea1c27be0",
+                "open_id": "ou_1ef97dd3b77bc71517a9010ea1c27be0",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_a7db780f3177f5b050a9553317146a65",
+                "open_id": "ou_a7db780f3177f5b050a9553317146a65",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_46703ff2aaf3fc4500aabde725562270",
+                "open_id": "ou_46703ff2aaf3fc4500aabde725562270",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_95fa39e51e0e2a646e266dfd20a15fc1",
+                "open_id": "ou_95fa39e51e0e2a646e266dfd20a15fc1",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_8f6ac2945289a639344ead1456f9cc64",
+                "open_id": "ou_8f6ac2945289a639344ead1456f9cc64",
+                "user_id": "",
+                "email": ""
+            }
+        ]
+    },
+    {
+        "department_id": "od-bcd60596c69661e9255187d84ddfb94d",
+        "department_name": "od-bcd60596c69661e9255187d84ddfb94d",
+        "level": 1,
+        "users": [
+            {
+                "name": "[缺少姓名权限] ou_c81938e717070fefd9bf3125df50567e",
+                "open_id": "ou_c81938e717070fefd9bf3125df50567e",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_d07c472df99a3eb33cf5559d79c7c976",
+                "open_id": "ou_d07c472df99a3eb33cf5559d79c7c976",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_812502a9abcd8e3ec9f5c25912274891",
+                "open_id": "ou_812502a9abcd8e3ec9f5c25912274891",
+                "user_id": "",
+                "email": ""
+            }
+        ]
+    },
+    {
+        "department_id": "od-703b895bb3a48af1467b5ad8a1e83631",
+        "department_name": "od-703b895bb3a48af1467b5ad8a1e83631",
+        "level": 2,
+        "users": []
+    },
+    {
+        "department_id": "od-47326ee3cd88cda36d6db2e7b1046869",
+        "department_name": "od-47326ee3cd88cda36d6db2e7b1046869",
+        "level": 2,
+        "users": []
+    },
+    {
+        "department_id": "od-e8f57284b66742bc63e4ecedbfa73410",
+        "department_name": "od-e8f57284b66742bc63e4ecedbfa73410",
+        "level": 1,
+        "users": [
+            {
+                "name": "[缺少姓名权限] ou_646084f0ce4a44530529820dc75b327c",
+                "open_id": "ou_646084f0ce4a44530529820dc75b327c",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_ffe2f47555856462be21afe1a4da0b20",
+                "open_id": "ou_ffe2f47555856462be21afe1a4da0b20",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_483c91b1c9960c3c2cdce2a3185b7fdb",
+                "open_id": "ou_483c91b1c9960c3c2cdce2a3185b7fdb",
+                "user_id": "",
+                "email": ""
+            }
+        ]
+    },
+    {
+        "department_id": "od-bc62f7127bf807dc1418335f68718f64",
+        "department_name": "od-bc62f7127bf807dc1418335f68718f64",
+        "level": 1,
+        "users": [
+            {
+                "name": "[缺少姓名权限] ou_7fb57ae910dc1c1cc0e8cbfeb0f84bc0",
+                "open_id": "ou_7fb57ae910dc1c1cc0e8cbfeb0f84bc0",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_0c3b56af8c99c3f59f49184c9822870d",
+                "open_id": "ou_0c3b56af8c99c3f59f49184c9822870d",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_74bfd1c8d276d7c9850ae4e4a811da47",
+                "open_id": "ou_74bfd1c8d276d7c9850ae4e4a811da47",
+                "user_id": "",
+                "email": ""
+            }
+        ]
+    },
+    {
+        "department_id": "od-8b6acc78dd4d4f8f90ac7a5aba617360",
+        "department_name": "od-8b6acc78dd4d4f8f90ac7a5aba617360",
+        "level": 1,
+        "users": [
+            {
+                "name": "[缺少姓名权限] ou_47ae0ad68e8772b933735ba9890b6d97",
+                "open_id": "ou_47ae0ad68e8772b933735ba9890b6d97",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_7ae849a003e0ece8424aebc4fdd07732",
+                "open_id": "ou_7ae849a003e0ece8424aebc4fdd07732",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_f9eb810fb0df754a6b84f8c6d22ae633",
+                "open_id": "ou_f9eb810fb0df754a6b84f8c6d22ae633",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_23640a0b49f00b6e8827ffb95aadd538",
+                "open_id": "ou_23640a0b49f00b6e8827ffb95aadd538",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_d5de4ed30a735744a617756e6f1aea6b",
+                "open_id": "ou_d5de4ed30a735744a617756e6f1aea6b",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_c3714bb304e7aff5ec4b1fa115cb6bd3",
+                "open_id": "ou_c3714bb304e7aff5ec4b1fa115cb6bd3",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_1220aba65950fa50d7c551d6a4f1fc49",
+                "open_id": "ou_1220aba65950fa50d7c551d6a4f1fc49",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_960f0eb37d0f6598b9982b7270656c3d",
+                "open_id": "ou_960f0eb37d0f6598b9982b7270656c3d",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_ed011a2e72166d6a1ef1b033096165a0",
+                "open_id": "ou_ed011a2e72166d6a1ef1b033096165a0",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_0e9ae97e0fb38e5f65f4e9833ccd06f3",
+                "open_id": "ou_0e9ae97e0fb38e5f65f4e9833ccd06f3",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_b65a92e9abe1f55029548010143df1bb",
+                "open_id": "ou_b65a92e9abe1f55029548010143df1bb",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_a6b1a54b68d30e8393803b2f726abd98",
+                "open_id": "ou_a6b1a54b68d30e8393803b2f726abd98",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_a6968cd0a9d54b3ee02f8c18d374de37",
+                "open_id": "ou_a6968cd0a9d54b3ee02f8c18d374de37",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_f17ee2a02c30fb34c06eca9f396af6ce",
+                "open_id": "ou_f17ee2a02c30fb34c06eca9f396af6ce",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_1be5c0a2dae41d0b6886662f2b54a9cb",
+                "open_id": "ou_1be5c0a2dae41d0b6886662f2b54a9cb",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_ffe2f47555856462be21afe1a4da0b20",
+                "open_id": "ou_ffe2f47555856462be21afe1a4da0b20",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_e293761f5346ecc449a54e8947b45707",
+                "open_id": "ou_e293761f5346ecc449a54e8947b45707",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_9d083d88970c714b4913386d88f6f31a",
+                "open_id": "ou_9d083d88970c714b4913386d88f6f31a",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_483c91b1c9960c3c2cdce2a3185b7fdb",
+                "open_id": "ou_483c91b1c9960c3c2cdce2a3185b7fdb",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_50654a9d4f9bfd0f0a0aca7a0f7b173c",
+                "open_id": "ou_50654a9d4f9bfd0f0a0aca7a0f7b173c",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_adaa8d0444dc5b5c5fe8b4450d34bec8",
+                "open_id": "ou_adaa8d0444dc5b5c5fe8b4450d34bec8",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_d238b0f45c5323197885702db1e827f4",
+                "open_id": "ou_d238b0f45c5323197885702db1e827f4",
+                "user_id": "",
+                "email": ""
+            }
+        ]
+    },
+    {
+        "department_id": "od-9e0a1b93f8acd4be32727ee366042f9c",
+        "department_name": "od-9e0a1b93f8acd4be32727ee366042f9c",
+        "level": 1,
+        "users": [
+            {
+                "name": "[缺少姓名权限] ou_cea908ebbe596ad42ff9eb7eb01c5f1d",
+                "open_id": "ou_cea908ebbe596ad42ff9eb7eb01c5f1d",
+                "user_id": "",
+                "email": ""
+            }
+        ]
+    },
+    {
+        "department_id": "od-bd963f1f52329d47dcefdbcc9ef39b1d",
+        "department_name": "od-bd963f1f52329d47dcefdbcc9ef39b1d",
+        "level": 1,
+        "users": [
+            {
+                "name": "[缺少姓名权限] ou_e8238d1258dd6cbdb1488ccbeeca93ab",
+                "open_id": "ou_e8238d1258dd6cbdb1488ccbeeca93ab",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_6bd837b6fe15d7f112c70162a401eaef",
+                "open_id": "ou_6bd837b6fe15d7f112c70162a401eaef",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_4a8d9d1c652472fe96999d795e9a5645",
+                "open_id": "ou_4a8d9d1c652472fe96999d795e9a5645",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_2fc553d7a3e9953fea08352a0766b0aa",
+                "open_id": "ou_2fc553d7a3e9953fea08352a0766b0aa",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_ca95f09ba389d2aaff5c8bf3a8d226c3",
+                "open_id": "ou_ca95f09ba389d2aaff5c8bf3a8d226c3",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_86b2e89ad368047df88917fe973d0df0",
+                "open_id": "ou_86b2e89ad368047df88917fe973d0df0",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_77937e7bda2e712358bc03128ceaba8f",
+                "open_id": "ou_77937e7bda2e712358bc03128ceaba8f",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_78fcc32ea7e606b84b71787dc54d66d8",
+                "open_id": "ou_78fcc32ea7e606b84b71787dc54d66d8",
+                "user_id": "",
+                "email": ""
+            },
+            {
+                "name": "[缺少姓名权限] ou_a81ac6e04426f4fd74ae87ee5b7123d1",
+                "open_id": "ou_a81ac6e04426f4fd74ae87ee5b7123d1",
+                "user_id": "",
+                "email": ""
+            }
+        ]
+    }
+]
