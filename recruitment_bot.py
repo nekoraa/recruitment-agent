@@ -5,6 +5,7 @@ import base64
 import hashlib
 import json
 import re
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import datetime
 from http import HTTPStatus
@@ -35,7 +36,6 @@ except ImportError:
     default_backend = None
 
 
-ALLOWED_EXTENSIONS = {".pdf", ".doc", ".docx", ".jpg", ".png"}
 IMAGE_CONTENT_TYPES = {
     "image/jpeg": ".jpg",
     "image/jpg": ".jpg",
@@ -75,10 +75,10 @@ class RecruitmentAttachmentBot:
 
         event = payload.get("event") or {}
         sender = event.get("sender") or {}
-        sender_type = str(sender.get("sender_type") or "").strip().lower()
-        if sender_type == "app":
+        if str(sender.get("sender_type") or "").strip().lower() == "app":
             return
 
+        sender_name = extract_sender_name(event)
         message = event.get("message") or {}
         message_type = str(message.get("message_type") or "").strip().lower()
         message_id = str(message.get("message_id") or "").strip()
@@ -87,66 +87,75 @@ class RecruitmentAttachmentBot:
 
         raw_content = str(message.get("content") or "").strip()
         if not raw_content:
-            print(f"Skip message {message_id}: empty content", flush=True)
+            log_event("忽略", sender_name, message_type or "unknown", "消息内容为空")
             return
 
         try:
             content = json.loads(raw_content)
         except json.JSONDecodeError:
-            print(f"Skip message {message_id}: invalid JSON content", flush=True)
+            log_event("忽略", sender_name, message_type or "unknown", "消息内容不是合法 JSON")
             return
 
         if message_type == "text":
-            self._reply_text_message(message_id, content)
+            self._reply_text_message(message_id, sender_name, content)
             return
         if message_type == "file":
-            self._save_file_message(message_id, content)
+            self._save_file_message(message_id, sender_name, content)
             return
         if message_type == "image":
-            self._save_image_message(message_id, content)
+            self._save_image_message(message_id, sender_name, content)
+            return
+        log_event("忽略", sender_name, message_type or "unknown", "当前类型不处理")
 
-    def _reply_text_message(self, message_id: str, content: dict[str, Any]) -> None:
+    def _reply_text_message(self, message_id: str, sender_name: str, content: dict[str, Any]) -> None:
         text = str(content.get("text") or "").strip()
         if not text:
-            print(f"Skip text message {message_id}: empty text", flush=True)
+            log_event("忽略", sender_name, "text", "文本为空")
             return
-        reply_text_message(message_id=message_id, text=text)
-        print(f"Replied text -> {text}", flush=True)
 
-    def _save_file_message(self, message_id: str, content: dict[str, Any]) -> None:
+        log_event("收到", sender_name, "text", text)
+        reply_text_message(message_id=message_id, text=text)
+        log_reply(sender_name, text)
+
+    def _save_file_message(self, message_id: str, sender_name: str, content: dict[str, Any]) -> None:
         file_key = str(content.get("file_key") or "").strip()
         original_name = str(content.get("file_name") or "").strip()
         suffix = Path(original_name).suffix.lower()
         if not file_key or suffix not in {".pdf", ".doc", ".docx"}:
-            print(f"Skip file message {message_id}: unsupported file {original_name or '<unknown>'}", flush=True)
+            log_event("忽略", sender_name, "file", f"不支持的文件: {original_name or '<unknown>'}")
             return
 
+        log_event("收到", sender_name, "file", original_name or "<unknown>")
         data, _ = download_message_resource(message_id=message_id, file_key=file_key, resource_type="file")
         saved_path = build_save_path(self.download_dir, original_name, suffix, message_id)
         saved_path.write_bytes(data)
-        reply_text_message(message_id=message_id, text=f"文件 {original_name} 已经接收")
-        print(f"Saved file -> {saved_path}", flush=True)
 
-    def _save_image_message(self, message_id: str, content: dict[str, Any]) -> None:
+        reply_text = f"文件 {original_name} 已经接收"
+        reply_text_message(message_id=message_id, text=reply_text)
+        log_saved(sender_name, saved_path.name)
+        log_reply(sender_name, reply_text)
+
+    def _save_image_message(self, message_id: str, sender_name: str, content: dict[str, Any]) -> None:
         image_key = str(content.get("image_key") or "").strip()
         if not image_key:
-            print(f"Skip image message {message_id}: missing image_key", flush=True)
+            log_event("忽略", sender_name, "image", "缺少 image_key")
             return
 
         data, headers = download_message_resource(message_id=message_id, file_key=image_key, resource_type="image")
         suffix = infer_image_suffix(headers)
         if suffix not in {".jpg", ".png"}:
-            print(
-                f"Skip image message {message_id}: unsupported content-type {headers.get('content-type', '<unknown>')}",
-                flush=True,
-            )
+            log_event("忽略", sender_name, "image", f"不支持的图片类型: {headers.get('content-type', '<unknown>')}")
             return
 
         original_name = extract_filename_from_headers(headers) or f"{message_id}{suffix}"
+        log_event("收到", sender_name, "image", original_name)
         saved_path = build_save_path(self.download_dir, original_name, suffix, message_id)
         saved_path.write_bytes(data)
-        reply_text_message(message_id=message_id, text=f"文件 {original_name} 已经接收")
-        print(f"Saved image -> {saved_path}", flush=True)
+
+        reply_text = f"文件 {original_name} 已经接收"
+        reply_text_message(message_id=message_id, text=reply_text)
+        log_saved(sender_name, saved_path.name)
+        log_reply(sender_name, reply_text)
 
 
 def download_message_resource(message_id: str, file_key: str, resource_type: str) -> tuple[bytes, dict[str, str]]:
@@ -205,10 +214,47 @@ def build_save_path(download_dir: Path, original_name: str, suffix: str, message
     return download_dir / f"{stem}-{timestamp}{final_suffix}"
 
 
+def now_text() -> str:
+    return datetime.now().strftime("%H:%M:%S")
+
+
+def short_text(text: str, limit: int = 80) -> str:
+    normalized = " ".join(str(text).split())
+    if len(normalized) <= limit:
+        return normalized
+    return f"{normalized[: limit - 3]}..."
+
+
+def extract_sender_name(event: dict[str, Any]) -> str:
+    sender = event.get("sender") or {}
+    sender_id = sender.get("sender_id") or {}
+    sender_name = str(sender.get("name") or "").strip()
+    if sender_name:
+        return sender_name
+    for key in ("open_id", "user_id", "union_id"):
+        value = str(sender_id.get(key) or "").strip()
+        if value:
+            return value
+    return "unknown"
+
+
+def log_event(action: str, sender_name: str, message_type: str, detail: str) -> None:
+    print(f"[{now_text()}] {action} | 人:{sender_name} | 类型:{message_type} | 内容:{short_text(detail)}", flush=True)
+
+
+def log_saved(sender_name: str, file_name: str) -> None:
+    print(f"[{now_text()}] 保存 | 人:{sender_name} | 文件:{short_text(file_name)}", flush=True)
+
+
+def log_reply(sender_name: str, reply_text: str) -> None:
+    print(f"[{now_text()}] 回复 | 人:{sender_name} | 内容:{short_text(reply_text)}", flush=True)
+
+
 class FeishuWebhookServer:
     def __init__(self, config: WebhookConfig, bot: RecruitmentAttachmentBot) -> None:
         self.config = config
         self.bot = bot
+        self._executor = ThreadPoolExecutor(max_workers=8, thread_name_prefix="feishu-worker")
         self._httpd = ThreadingHTTPServer((config.host, config.port), self._build_handler())
 
     def serve_forever(self) -> None:
@@ -231,32 +277,26 @@ class FeishuWebhookServer:
 
                 raw_body = self.rfile.read(int(self.headers.get("Content-Length", "0") or "0"))
                 try:
-                    raw_text = raw_body.decode("utf-8") or "{}"
-                    print(f"Received raw JSON: {raw_text}", flush=True)
-                    payload = json.loads(raw_text)
+                    payload = json.loads(raw_body.decode("utf-8") or "{}")
                 except (UnicodeDecodeError, json.JSONDecodeError):
                     self._send_json(HTTPStatus.BAD_REQUEST, {"code": 400, "msg": "invalid json body"})
                     return
 
                 try:
                     decoded_payload = decode_payload(payload, outer.config.encrypt_key)
-                    if decoded_payload is not payload:
-                        print(
-                            "Decoded event JSON: "
-                            f"{json.dumps(decoded_payload, ensure_ascii=False, separators=(',', ':'))}",
-                            flush=True,
-                        )
                     validate_token(decoded_payload, outer.config.verification_token)
                     if str(decoded_payload.get("type") or "").strip() == "url_verification":
+                        print(f"[{now_text()}] 校验 | URL verification", flush=True)
                         self._send_json(HTTPStatus.OK, {"challenge": str(decoded_payload.get("challenge") or "")})
                         return
 
-                    outer.bot.handle_event(decoded_payload)
+                    outer._executor.submit(outer._handle_event_async, decoded_payload)
                     self._send_json(HTTPStatus.OK, {"code": 0, "msg": "ok"})
                 except EventServerError as exc:
+                    print(f"[{now_text()}] 异常 | {exc}", flush=True)
                     self._send_json(HTTPStatus.BAD_REQUEST, {"code": 400, "msg": str(exc)})
                 except Exception as exc:
-                    print(f"Webhook handling failed: {exc}", flush=True)
+                    print(f"[{now_text()}] 异常 | {exc}", flush=True)
                     self._send_json(HTTPStatus.INTERNAL_SERVER_ERROR, {"code": 500, "msg": str(exc)})
 
             def log_message(self, format: str, *args: Any) -> None:  # noqa: A003
@@ -271,6 +311,12 @@ class FeishuWebhookServer:
                 self.wfile.write(data)
 
         return Handler
+
+    def _handle_event_async(self, payload: dict[str, Any]) -> None:
+        try:
+            self.bot.handle_event(payload)
+        except Exception as exc:
+            print(f"[{now_text()}] 异常 | 后台处理失败: {exc}", flush=True)
 
 
 def decode_payload(payload: dict[str, Any], encrypt_key: str) -> dict[str, Any]:
