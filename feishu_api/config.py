@@ -24,26 +24,21 @@ def load_dotenv(path: Path) -> dict[str, str]:
 
 ENV = load_dotenv(ENV_FILE)
 
-APP_ID = ENV.get("FEISHU_APP_ID", "cli_xxxxxxxxxxxxxxxx")
-APP_SECRET = ENV.get("FEISHU_APP_SECRET", "xxxxxxxxxxxxxxxx")
-APP_TOKEN = ENV.get("FEISHU_APP_TOKEN", "bascnxxxxxxxxxxxxxx")
-TABLE_ID = ENV.get("FEISHU_TABLE_ID", "tblxxxxxxxxxxxxxx")
-USER_ACCESS_TOKEN = ENV.get("FEISHU_USER_ACCESS_TOKEN", "")
+APP_ID = ENV.get("FEISHU_APP_ID", "").strip()
+APP_SECRET = ENV.get("FEISHU_APP_SECRET", "").strip()
+BOT_SERVER_HOST = ENV.get("FEISHU_BOT_SERVER_HOST", "0.0.0.0").strip() or "0.0.0.0"
+BOT_SERVER_PORT = int(ENV.get("FEISHU_BOT_SERVER_PORT", "8080").strip() or "8080")
+BOT_CALLBACK_PATH = ENV.get("FEISHU_BOT_CALLBACK_PATH", "/feishu/events").strip() or "/feishu/events"
+BOT_VERIFICATION_TOKEN = ENV.get("FEISHU_BOT_VERIFICATION_TOKEN", "").strip()
+BOT_ENCRYPT_KEY = ENV.get("FEISHU_BOT_ENCRYPT_KEY", "").strip()
+DOWNLOAD_DIR = (BASE_DIR / (ENV.get("FEISHU_BOT_DOWNLOAD_DIR", "downloads").strip() or "downloads")).resolve()
 
 
 def require_base_env() -> None:
-    missing = []
-
-    if APP_ID.startswith("cli_xxx"):
+    missing: list[str] = []
+    if not APP_ID:
         missing.append("FEISHU_APP_ID")
-    if APP_SECRET == "xxxxxxxxxxxxxxxx":
+    if not APP_SECRET:
         missing.append("FEISHU_APP_SECRET")
-    if APP_TOKEN.startswith("bascnxxx"):
-        missing.append("FEISHU_APP_TOKEN")
-
     if missing:
-        raise RuntimeError(f"请先在 {ENV_FILE} 中设置 {', '.join(missing)}")
-
-
-def has_table_id() -> bool:
-    return not TABLE_ID.startswith("tblxxx")
+        raise RuntimeError(f"Please configure {', '.join(missing)} in {ENV_FILE}")
