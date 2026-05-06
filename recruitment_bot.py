@@ -4,6 +4,7 @@ import argparse
 import base64
 import hashlib
 import json
+import mimetypes
 import re
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
@@ -11,8 +12,12 @@ from datetime import datetime
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from threading import Lock, Timer
 from typing import Any
 from urllib.parse import urlparse
+import urllib.error
+import urllib.request
+import uuid
 
 from feishu_api.auth import get_tenant_access_token
 from feishu_api.config import (
@@ -22,6 +27,13 @@ from feishu_api.config import (
     BOT_SERVER_PORT,
     BOT_VERIFICATION_TOKEN,
     DOWNLOAD_DIR,
+    TALENT_API_BASE_URL,
+    TALENT_API_KEY,
+    TALENT_CALLBACK_IP,
+    TALENT_CALLBACK_PATH,
+    TALENT_CALLBACK_SERVER_HOST,
+    TALENT_CALLBACK_SERVER_PORT,
+    TALENT_UPLOAD_PATH,
     require_base_env,
 )
 from feishu_api.http_client import get_bytes, post_json_with_headers
@@ -41,6 +53,7 @@ IMAGE_CONTENT_TYPES = {
     "image/jpg": ".jpg",
     "image/png": ".png",
 }
+RESUME_CALLBACK_TIMEOUT_SECONDS = 10 * 60
 
 
 @dataclass(frozen=True)
@@ -59,14 +72,41 @@ class WebhookConfig:
         return path.rstrip("/") or "/"
 
 
+@dataclass(frozen=True)
+class ResumeCallbackConfig:
+    host: str
+    port: int
+    callback_path: str
+
+    @property
+    def normalized_callback_path(self) -> str:
+        path = (self.callback_path or "/").strip()
+        if not path.startswith("/"):
+            path = f"/{path}"
+        return path.rstrip("/") or "/"
+
+
 class EventServerError(RuntimeError):
     pass
+
+
+@dataclass(frozen=True)
+class ResumeUploadContext:
+    message_id: str
+    sender_name: str
+    file_name: str
+    saved_path: Path
+    workflow_task_id: str = ""
+    preview_task_id: str = ""
+    candidate_id: str = ""
 
 
 class RecruitmentAttachmentBot:
     def __init__(self, download_dir: Path) -> None:
         self.download_dir = download_dir
         self.download_dir.mkdir(parents=True, exist_ok=True)
+        self._upload_contexts: dict[str, ResumeUploadContext] = {}
+        self._upload_contexts_lock = Lock()
 
     def handle_event(self, payload: dict[str, Any]) -> None:
         event_type = str((payload.get("header") or {}).get("event_type") or payload.get("type") or "").strip()
@@ -130,10 +170,89 @@ class RecruitmentAttachmentBot:
         saved_path = build_save_path(self.download_dir, original_name, suffix, message_id)
         saved_path.write_bytes(data)
 
-        reply_text = f"文件 {original_name} 已经接收"
+        try:
+            upload_response = upload_resume_to_talent(saved_path)
+        except Exception as exc:
+            reply_text = f"文件 {original_name} 已保存，但上传人才库失败：{exc}"
+            reply_text_message(message_id=message_id, text=reply_text)
+            log_saved(sender_name, saved_path.name)
+            log_reply(sender_name, reply_text)
+            return
+
+        if is_truthy(upload_response.get("accepted")):
+            context = self._remember_upload_context(message_id, sender_name, original_name, saved_path, upload_response)
+            reply_text = build_upload_accepted_message(original_name, upload_response)
+            log_upload_context(context)
+        else:
+            reply_text = f"文件 {original_name} 已保存，但人才库未受理：{short_text(json.dumps(upload_response, ensure_ascii=False), 160)}"
+
         reply_text_message(message_id=message_id, text=reply_text)
         log_saved(sender_name, saved_path.name)
         log_reply(sender_name, reply_text)
+
+    def _remember_upload_context(
+        self,
+        message_id: str,
+        sender_name: str,
+        file_name: str,
+        saved_path: Path,
+        upload_response: dict[str, Any],
+    ) -> ResumeUploadContext:
+        context = ResumeUploadContext(
+            message_id=message_id,
+            sender_name=sender_name,
+            file_name=file_name,
+            saved_path=saved_path,
+            workflow_task_id=str(upload_response.get("workflow_task_id") or "").strip(),
+            preview_task_id=str(upload_response.get("preview_task_id") or "").strip(),
+            candidate_id=str(upload_response.get("candidate_id") or "").strip(),
+        )
+        keys = build_upload_context_keys(context)
+        with self._upload_contexts_lock:
+            for key in keys:
+                self._upload_contexts[key] = context
+        timeout = Timer(RESUME_CALLBACK_TIMEOUT_SECONDS, self._forget_upload_context, args=(context,))
+        timeout.daemon = True
+        timeout.start()
+        return context
+
+    def handle_resume_callback(self, payload: dict[str, Any]) -> None:
+        context = self._pop_upload_context(payload)
+        if context is None:
+            print(f"[{now_text()}] 回调 | 未匹配到上传任务 | 内容:{short_text(json.dumps(payload, ensure_ascii=False), 240)}", flush=True)
+            return
+
+        reply_text = build_resume_callback_message(context, payload)
+        reply_text_message(message_id=context.message_id, text=reply_text)
+        log_reply(context.sender_name, reply_text)
+
+    def _pop_upload_context(self, payload: dict[str, Any]) -> ResumeUploadContext | None:
+        keys = build_callback_lookup_keys(payload)
+        with self._upload_contexts_lock:
+            for key in keys:
+                context = self._upload_contexts.get(key)
+                if context is not None:
+                    self._remove_upload_context_locked(context)
+                    return context
+        return None
+
+    def _forget_upload_context(self, context: ResumeUploadContext) -> None:
+        with self._upload_contexts_lock:
+            removed = self._remove_upload_context_locked(context)
+        if removed:
+            print(
+                f"[{now_text()}] 回调 | 10分钟未收到结果，放弃等待 | "
+                f"文件:{short_text(context.file_name)} | workflow:{context.workflow_task_id or '-'}",
+                flush=True,
+            )
+
+    def _remove_upload_context_locked(self, context: ResumeUploadContext) -> bool:
+        removed = False
+        for key in build_upload_context_keys(context):
+            if self._upload_contexts.get(key) == context:
+                self._upload_contexts.pop(key, None)
+                removed = True
+        return removed
 
     def _save_image_message(self, message_id: str, sender_name: str, content: dict[str, Any]) -> None:
         image_key = str(content.get("image_key") or "").strip()
@@ -164,6 +283,164 @@ def download_message_resource(message_id: str, file_key: str, resource_type: str
         f"/im/v1/messages/{message_id}/resources/{file_key}",
         token,
         query={"type": resource_type},
+    )
+
+
+def upload_resume_to_talent(file_path: Path) -> dict[str, Any]:
+    upload_path = TALENT_UPLOAD_PATH if TALENT_UPLOAD_PATH.startswith("/") else f"/{TALENT_UPLOAD_PATH}"
+    url = f"{TALENT_API_BASE_URL}{upload_path}"
+    body, content_type = build_multipart_body(
+        fields={"callback_ip": TALENT_CALLBACK_IP},
+        file_field="resume_file",
+        file_path=file_path,
+    )
+    headers = {
+        "Accept": "application/json",
+        "Content-Type": content_type,
+        "Authorization": f"Bearer {TALENT_API_KEY}",
+        "X-API-Key": TALENT_API_KEY,
+        "apikey": TALENT_API_KEY,
+    }
+    request = urllib.request.Request(url=url, data=body, headers=headers, method="POST")
+    try:
+        with urllib.request.urlopen(request, timeout=120) as response:
+            raw = response.read().decode("utf-8", errors="replace")
+    except urllib.error.HTTPError as exc:
+        raw = exc.read().decode("utf-8", errors="replace")
+        raise RuntimeError(f"HTTP {exc.code}: {short_text(raw, 240)}") from exc
+    except urllib.error.URLError as exc:
+        raise RuntimeError(str(exc.reason)) from exc
+
+    try:
+        data = json.loads(raw or "{}")
+    except json.JSONDecodeError as exc:
+        raise RuntimeError(f"接口返回不是 JSON：{short_text(raw, 240)}") from exc
+    if not isinstance(data, dict):
+        raise RuntimeError(f"接口返回结构不是对象：{short_text(raw, 240)}")
+    return data
+
+
+def build_multipart_body(fields: dict[str, str], file_field: str, file_path: Path) -> tuple[bytes, str]:
+    boundary = f"----codex-resume-{uuid.uuid4().hex}"
+    chunks: list[bytes] = []
+    for name, value in fields.items():
+        if not value:
+            continue
+        chunks.extend(
+            [
+                f"--{boundary}\r\n".encode("utf-8"),
+                f'Content-Disposition: form-data; name="{name}"\r\n\r\n'.encode("utf-8"),
+                str(value).encode("utf-8"),
+                b"\r\n",
+            ]
+        )
+
+    mime_type = mimetypes.guess_type(file_path.name)[0] or "application/octet-stream"
+    chunks.extend(
+        [
+            f"--{boundary}\r\n".encode("utf-8"),
+            f'Content-Disposition: form-data; name="{file_field}"; filename="{file_path.name}"\r\n'.encode("utf-8"),
+            f"Content-Type: {mime_type}\r\n\r\n".encode("utf-8"),
+            file_path.read_bytes(),
+            b"\r\n",
+            f"--{boundary}--\r\n".encode("utf-8"),
+        ]
+    )
+    return b"".join(chunks), f"multipart/form-data; boundary={boundary}"
+
+
+def build_upload_accepted_message(file_name: str, response: dict[str, Any]) -> str:
+    workflow_task_id = response.get("workflow_task_id")
+    preview_task_id = response.get("preview_task_id")
+    candidate_id = response.get("candidate_id")
+    return (
+        f"文件 {file_name} 已上传人才库并进入后台处理。\n"
+        f"workflow_task_id: {workflow_task_id}\n"
+        f"preview_task_id: {preview_task_id}\n"
+        f"candidate_id: {candidate_id}\n"
+        "预判、正式入库和评分完成后会继续通知。"
+    )
+
+
+def build_resume_callback_message(context: ResumeUploadContext, payload: dict[str, Any]) -> str:
+    status = extract_first_value(payload, ("workflow_task_status", "status", "state", "result_status")) or "completed"
+    success_value = extract_first_value(payload, ("success", "accepted", "ok"))
+    success_text = ""
+    if success_value is not None:
+        success_text = "成功" if is_truthy(success_value) else "失败"
+    error_text = extract_first_value(payload, ("error", "error_message", "message", "msg", "detail"))
+    lines = [
+        f"文件 {context.file_name} 的人才库处理已回调。",
+        f"workflow_task_id: {context.workflow_task_id or '-'}",
+        f"状态: {status}",
+    ]
+    if success_text:
+        lines.append(f"结果: {success_text}")
+    if error_text:
+        lines.append(f"说明: {short_text(str(error_text), 180)}")
+    return "\n".join(lines)
+
+
+def build_upload_context_keys(context: ResumeUploadContext) -> list[str]:
+    pairs = (
+        ("workflow_task_id", context.workflow_task_id),
+        ("preview_task_id", context.preview_task_id),
+        ("candidate_id", context.candidate_id),
+    )
+    return [f"{name}:{value}" for name, value in pairs if value]
+
+
+def build_callback_lookup_keys(payload: dict[str, Any]) -> list[str]:
+    keys: list[str] = []
+    values = flatten_payload_values(payload)
+    for field_name in ("workflow_task_id", "preview_task_id", "candidate_id"):
+        for value in values.get(field_name, []):
+            text = str(value).strip()
+            if text:
+                keys.append(f"{field_name}:{text}")
+    return keys
+
+
+def flatten_payload_values(payload: Any) -> dict[str, list[Any]]:
+    values: dict[str, list[Any]] = {}
+    if isinstance(payload, dict):
+        for key, value in payload.items():
+            values.setdefault(str(key), []).append(value)
+            child_values = flatten_payload_values(value)
+            for child_key, child_items in child_values.items():
+                values.setdefault(child_key, []).extend(child_items)
+    elif isinstance(payload, list):
+        for item in payload:
+            child_values = flatten_payload_values(item)
+            for child_key, child_items in child_values.items():
+                values.setdefault(child_key, []).extend(child_items)
+    return values
+
+
+def extract_first_value(payload: dict[str, Any], keys: tuple[str, ...]) -> Any:
+    values = flatten_payload_values(payload)
+    for key in keys:
+        for value in values.get(key, []):
+            if value not in (None, ""):
+                return value
+    return None
+
+
+def is_truthy(value: Any) -> bool:
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, (int, float)):
+        return value != 0
+    if isinstance(value, str):
+        return value.strip().lower() in {"1", "true", "yes", "y", "ok", "success", "accepted"}
+    return bool(value)
+
+
+def log_upload_context(context: ResumeUploadContext) -> None:
+    print(
+        f"[{now_text()}] 上传 | 人:{context.sender_name} | 文件:{short_text(context.file_name)} | "
+        f"workflow:{context.workflow_task_id or '-'}",
+        flush=True,
     )
 
 
@@ -236,6 +513,18 @@ def extract_sender_name(event: dict[str, Any]) -> str:
         if value:
             return value
     return "unknown"
+
+
+def is_feishu_payload(payload: dict[str, Any]) -> bool:
+    if "encrypt" in payload or "challenge" in payload:
+        return True
+    if str(payload.get("type") or "").strip() == "url_verification":
+        return True
+    header = payload.get("header")
+    if isinstance(header, dict) and header.get("event_type"):
+        return True
+    event = payload.get("event")
+    return isinstance(event, dict) and "message" in event
 
 
 def log_event(action: str, sender_name: str, message_type: str, detail: str) -> None:
@@ -319,6 +608,61 @@ class FeishuWebhookServer:
             print(f"[{now_text()}] 异常 | 后台处理失败: {exc}", flush=True)
 
 
+class ResumeCallbackServer:
+    def __init__(self, config: ResumeCallbackConfig, bot: RecruitmentAttachmentBot) -> None:
+        self.config = config
+        self.bot = bot
+        self._executor = ThreadPoolExecutor(max_workers=4, thread_name_prefix="resume-callback")
+        self._httpd = ThreadingHTTPServer((config.host, config.port), self._build_handler())
+
+    def serve_forever(self) -> None:
+        print(
+            f"Resume callback server started at "
+            f"http://{self.config.host}:{self.config.port}{self.config.normalized_callback_path}",
+            flush=True,
+        )
+        self._httpd.serve_forever()
+
+    def _build_handler(self) -> type[BaseHTTPRequestHandler]:
+        outer = self
+
+        class Handler(BaseHTTPRequestHandler):
+            def do_POST(self) -> None:  # noqa: N802
+                path = (urlparse(self.path).path or "/").rstrip("/") or "/"
+                if path != outer.config.normalized_callback_path:
+                    self._send_json(HTTPStatus.NOT_FOUND, {"code": 404, "msg": "path not found"})
+                    return
+
+                raw_body = self.rfile.read(int(self.headers.get("Content-Length", "0") or "0"))
+                try:
+                    payload = json.loads(raw_body.decode("utf-8") or "{}")
+                except (UnicodeDecodeError, json.JSONDecodeError):
+                    self._send_json(HTTPStatus.BAD_REQUEST, {"code": 400, "msg": "invalid json body"})
+                    return
+
+                outer._executor.submit(outer._handle_resume_callback_async, payload)
+                self._send_json(HTTPStatus.OK, {"code": 0, "msg": "ok"})
+
+            def log_message(self, format: str, *args: Any) -> None:  # noqa: A003
+                return
+
+            def _send_json(self, status: HTTPStatus, payload: dict[str, Any]) -> None:
+                data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+                self.send_response(status.value)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Content-Length", str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
+
+        return Handler
+
+    def _handle_resume_callback_async(self, payload: dict[str, Any]) -> None:
+        try:
+            self.bot.handle_resume_callback(payload)
+        except Exception as exc:
+            print(f"[{now_text()}] 异常 | 人才库回调处理失败: {exc}", flush=True)
+
+
 def decode_payload(payload: dict[str, Any], encrypt_key: str) -> dict[str, Any]:
     encrypted = str(payload.get("encrypt") or "").strip()
     if not encrypted:
@@ -358,6 +702,9 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--port", default=BOT_SERVER_PORT, type=int)
     parser.add_argument("--path", default=BOT_CALLBACK_PATH)
     parser.add_argument("--download-dir", default=str(DOWNLOAD_DIR))
+    parser.add_argument("--resume-callback-host", default=TALENT_CALLBACK_SERVER_HOST)
+    parser.add_argument("--resume-callback-port", default=TALENT_CALLBACK_SERVER_PORT, type=int)
+    parser.add_argument("--resume-callback-path", default=TALENT_CALLBACK_PATH)
     return parser.parse_args()
 
 
@@ -366,7 +713,7 @@ def main() -> None:
     args = parse_args()
     download_dir = Path(args.download_dir).resolve()
     bot = RecruitmentAttachmentBot(download_dir=download_dir)
-    server = FeishuWebhookServer(
+    feishu_server = FeishuWebhookServer(
         WebhookConfig(
             host=args.host,
             port=args.port,
@@ -376,10 +723,20 @@ def main() -> None:
         ),
         bot,
     )
+    resume_callback_server = ResumeCallbackServer(
+        ResumeCallbackConfig(
+            host=args.resume_callback_host,
+            port=args.resume_callback_port,
+            callback_path=args.resume_callback_path,
+        ),
+        bot,
+    )
 
     print("Allowed extensions: pdf, doc, docx, jpg, png", flush=True)
     print(f"Download directory: {download_dir}", flush=True)
-    server.serve_forever()
+    callback_thread = ThreadPoolExecutor(max_workers=1, thread_name_prefix="resume-callback-server")
+    callback_thread.submit(resume_callback_server.serve_forever)
+    feishu_server.serve_forever()
 
 
 if __name__ == "__main__":
